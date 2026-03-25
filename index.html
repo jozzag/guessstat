@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess the Statistic – SASD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;700;800&family=Roboto:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f5fa;
+    --card: #ffffff;
+    --card2: #eef0f8;
+    --border: #d4d7e8;
+    --accent: #5b52e8;
+    --accent2: #8b6cf7;
+    --text: #1a1b2e;
+    --muted: #6b6e8a;
+    --success: #0f9e6e;
+    --warning: #c47f00;
+    --error: #d94f4f;
+    --success-bg: rgba(15,158,110,0.1);
+    --warning-bg: rgba(196,127,0,0.1);
+    --error-bg: rgba(217,79,79,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 60px;
+  }
+
+  /* Decorative bg blobs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px; height: 400px;
+    background: var(--accent);
+    top: -100px; right: -100px;
+  }
+  body::after {
+    width: 300px; height: 300px;
+    background: #ec4899;
+    bottom: 0; left: -80px;
+  }
+
+  .app-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header .logo-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--text) 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-label {
+    font-family: 'Roboto Slab', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .progress-bar-outer {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 4px 24px rgba(90,80,200,0.08);
+    margin-bottom: 16px;
+  }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    font-family: 'Roboto Slab', serif;
+  }
+
+  .question-text {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: clamp(16px, 4.5vw, 20px);
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  /* Slider section */
+  .slider-section { margin-bottom: 28px; }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .slider-value-display {
+    text-align: center;
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 14px;
+    letter-spacing: -2px;
+  }
+  .slider-value-display span {
+    font-size: 28px;
+    color: var(--accent2);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 0 4px rgba(108,99,255,0.2), 0 4px 12px rgba(0,0,0,0.4);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 8px rgba(108,99,255,0.25), 0 4px 16px rgba(0,0,0,0.5);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    cursor: pointer;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Roboto Slab', serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover { box-shadow: 0 8px 32px rgba(108,99,255,0.5); }
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-top: 10px;
+  }
+  .btn-cta {
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  /* Feedback */
+  .feedback-card {
+    border-radius: 18px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    display: none;
+    animation: slideUp 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .feedback-card.visible { display: block; }
+  .feedback-card.success { background: var(--success-bg); border: 1px solid rgba(52,211,153,0.3); }
+  .feedback-card.warning { background: var(--warning-bg); border: 1px solid rgba(251,191,36,0.3); }
+  .feedback-card.error   { background: var(--error-bg);   border: 1px solid rgba(248,113,113,0.3); }
+
+  .feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .feedback-emoji { font-size: 24px; }
+  .feedback-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .feedback-card.success .feedback-title { color: var(--success); }
+  .feedback-card.warning .feedback-title { color: var(--warning); }
+  .feedback-card.error   .feedback-title { color: var(--error); }
+
+  .true-stat {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+  .feedback-card.success .true-stat { color: var(--success); }
+  .feedback-card.warning .true-stat { color: var(--warning); }
+  .feedback-card.error   .true-stat { color: var(--error); }
+
+  .feedback-explanation {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    opacity: 0.85;
+    margin-bottom: 14px;
+  }
+
+  .source-link {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--border);
+    transition: color 0.2s;
+  }
+  .source-link:hover { color: var(--accent2); }
+
+  .reading-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .reading-tip:hover { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.4); }
+  .reading-tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .reading-tip-body { flex: 1; }
+  .reading-tip-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .reading-tip-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent2);
+    line-height: 1.35;
+  }
+
+  /* Summary */
+  .summary-card {
+    display: none;
+    text-align: center;
+    animation: slideUp 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .summary-card.visible { display: block; }
+
+  .summary-trophy {
+    font-size: 64px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .summary-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: 26px;
+    background: linear-gradient(135deg, var(--text), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .summary-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .summary-score {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 800;
+    font-size: 72px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .summary-score-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .score-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Roboto Slab', serif;
+  }
+  .score-pill.s { background: var(--success-bg); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+  .score-pill.w { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(251,191,36,0.3); }
+  .score-pill.e { background: var(--error-bg); color: var(--error); border: 1px solid rgba(248,113,113,0.3); }
+
+  .summary-reading {
+    text-align: left;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+    padding-top: 20px;
+    margin-bottom: 20px;
+  }
+  .summary-reading-label {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .summary-book {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(167,139,250,0.07);
+    border: 1px solid rgba(167,139,250,0.15);
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .summary-book:last-child { margin-bottom: 0; }
+  .summary-book:hover { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.35); }
+  .summary-book-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .summary-book-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent2);
+    line-height: 1.35;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .footer a { color: var(--accent2); text-decoration: none; }
+
+  /* Slider track fill via gradient */
+  input[type="range"] {
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent2) var(--val, 50%), var(--border) var(--val, 50%));
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-pill">· Institute of Sociology SAS ·</div>
+    <h1>How do we see the world, Slovakia, and ourselves?</h1>
+    <p>Guess the percentages from real sociological surveys.</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel"></div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Question card -->
+  <div class="card" id="questionCard">
+    <div class="question-num" id="questionNum">Question 1</div>
+    <div class="question-text" id="questionText">Loading...</div>
+
+    <div class="slider-section">
+      <div class="slider-value-display"><span id="sliderDisplay">50</span><span>%</span></div>
+      <input type="range" id="slider" min="0" max="100" value="50" aria-label="Your guess as a percentage">
+      <div class="slider-labels"><span>0 %</span><span>50 %</span><span>100 %</span></div>
+    </div>
+
+    <button class="btn btn-primary" id="submitBtn" onclick="submitGuess()">Submit my guess</button>
+  </div>
+
+  <!-- Feedback card -->
+  <div class="feedback-card" id="feedbackCard" role="alert" aria-live="polite">
+    <div class="feedback-header">
+      <div class="feedback-emoji" id="feedbackEmoji">✅</div>
+      <div class="feedback-title" id="feedbackTitle">Great guess!</div>
+    </div>
+    <div class="true-stat" id="trueStat">72 %</div>
+    <div class="feedback-explanation" id="feedbackExplanation"></div>
+    <a class="source-link" id="feedbackLink" href="#" target="_blank" rel="noopener noreferrer">→ View research in the SASD archive</a>
+    <button class="btn btn-primary" id="nextBtn" style="margin-top:18px;" onclick="nextQuestion()">Next question →</button>
+  </div>
+
+  <!-- Summary card -->
+  <div class="card summary-card" id="summaryCard">
+    <span class="summary-trophy" id="summaryTrophy">🏆</span>
+    <div class="summary-title" id="summaryTitle">Results</div>
+    <div class="summary-subtitle" id="summarySubtitle">See how well you estimated sociological data about Slovakia.</div>
+    <div class="summary-score" id="summaryScore">0</div>
+    <div class="summary-score-label" id="summaryScoreLabel">points out of 12</div>
+    <div class="score-breakdown" id="scoreBreakdown"></div>
+    <a href="https://sasd.sav.sk/sk/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;display:block;text-align:center;margin-bottom:10px;">
+      📂 Explore the SASD archive
+    </a>
+
+    <div class="summary-reading">
+      <div class="summary-reading-label">Curious how Slovakia compares to others? These books can help:</div>
+      <a class="summary-book" href="https://sociologia.sav.sk/publikacie.php?id=3195" target="_blank" rel="noopener noreferrer">
+        <span class="summary-book-icon">📖</span>
+        <span class="summary-book-title">Between East and West: The Case of Slovakia</span>
+      </a>
+      <a class="summary-book" href="https://sociologia.sav.sk/publikacie.php?id=3139" target="_blank" rel="noopener noreferrer">
+        <span class="summary-book-icon">📖</span>
+        <span class="summary-book-title">Apart Together? Czechia and Slovakia through the Lens of Value Change since 1991</span>
+      </a>
+      <a class="summary-book" href="https://sociologia.sav.sk/publikacie.php?id=1860" target="_blank" rel="noopener noreferrer">
+        <span class="summary-book-icon">📖</span>
+        <span class="summary-book-title">How Slovak Society is Changing</span>
+      </a>
+    </div>
+
+    <button class="btn btn-secondary" onclick="restartGame()">↺ Play again</button>
+  </div>
+
+  <div class="footer">
+    Data from surveys archived in the<br>
+    <a href="https://sasd.sav.sk/sk/" target="_blank" rel="noopener noreferrer">Slovak Archive of Social Data (SASD)</a><br>
+    Institute of Sociology, Slovak Academy of Sciences
+  </div>
+
+</div><!-- /app-wrap -->
+
+<script>
+// ============================================================
+// --- EDIT YOUR QUESTIONS HERE ---
+// ============================================================
+// Each question has these fields:
+//   question    – question text shown to the user (string)
+//   answer      – correct answer as a percentage, number 0–100 (number)
+//   explanation – brief sociological context (string)
+//   link        – URL to the specific study in the SASD archive (string)
+//   readingTip  – (OPTIONAL) a reading recommendation for interested users.
+//                 To hide it, set the value to: null
+//                 To show it, fill in all 3 sub-fields:
+//                   label  – short intro text (e.g. "Interested in this topic?")
+//                   title  – book / article title
+//                   url    – link to the book or article
+//
+// To add a question: copy one { ... } block,
+// paste it after the last one and separate with a comma.
+// ============================================================
+
+const QUESTIONS = [
+  {
+    question: "What percentage of Slovaks trust most of the people they meet?",
+    answer: 22,
+    explanation: "Interpersonal trust in Slovakia has long been low — roughly only one in five respondents believes that most people can be trusted. This is typical of post-communist countries, where the experience of normalisation and the private fragmentation of society undermined social cohesion. Research shows that low trust is also linked to higher perceptions of corruption.",
+    link: "https://sasd.sav.sk/sk/data_katalog.php",
+    readingTip: {
+      label: "Interested in this topic? Read for example:",
+      title: "The Phenomenon of Social Trust in Slovakia",
+      url: "https://sociologia.sav.sk/publikacie.php?id=3294"
+    }
+  },
+  {
+    question: "What percentage of Slovaks consider environmental protection a priority, even if it means slower economic growth?",
+    answer: 53,
+    explanation: "A majority of Slovaks identify with environmental values, but in practice this support declines when directly confronted with economic costs. Value research shows that environmental sensitivity grows with education level and among younger generations.",
+    link: "https://sasd.sav.sk/sk/data_katalog.php",
+    readingTip: {
+      label: "Interested in this topic? Read for example:",
+      title: "Environment and Climate Change 2024",
+      url: "https://sociologia.sav.sk/publikacie.php?id=3401"
+    }
+  },
+  {
+    question: "What percentage of Slovaks agree that mothers of young children should be given priority in employment over fathers?",
+    answer: 41,
+    explanation: "Despite modernisation pressures, a strong traditional attitude toward gender roles persists in Slovakia. Four in ten Slovaks still favour the mother as the primary caregiver, which is reflected in long parental leave periods and low uptake of paternity leave.",
+    link: "https://sasd.sav.sk/sk/data_katalog.php",
+    readingTip: {
+      label: "Interested in this topic? Read for example:",
+      title: "Public Views on the Role of Mothers",
+      url: "https://sociologia.sav.sk/podujatia.php?id=2913&r=1"
+    }
+  },
+  {
+    question: "What percentage of employed Slovaks say they would prefer shorter working hours over a higher salary?",
+    answer: 38,
+    explanation: "Nearly two fifths of employees would rather gain time than money — reflecting a growing emphasis on work-life balance. This attitude is more pronounced among women, parents of young children, and workers experiencing burnout. It also mirrors the broader European trend toward a shorter working week, increasingly debated in Slovakia as well.",
+    link: "https://sasd.sav.sk/sk/data_katalog.php",
+    readingTip: {
+      label: "Interested in this topic? Read for example:",
+      title: "Attitudes to Work and Employment in Slovakia on Value Maps",
+      url: "https://sociologia.sav.sk/cms/uploaded/3103_attach_Slovensko_na_hodnotovych_mapach_2019.pdf"
+    }
+  },
+];
+
+// ============================================================
+// --- END OF QUESTIONS SECTION ---
+// (Do not edit the code below this line unless you know what you are doing.)
+// ============================================================
+
+
+// Game state
+let currentIndex = 0;
+let totalScore = 0;
+let results = []; // 'success' | 'warning' | 'error'
+
+// DOM refs
+const slider = document.getElementById('slider');
+const sliderDisplay = document.getElementById('sliderDisplay');
+const questionCard = document.getElementById('questionCard');
+const feedbackCard = document.getElementById('feedbackCard');
+const summaryCard = document.getElementById('summaryCard');
+const progressLabel = document.getElementById('progressLabel');
+const progressBar = document.getElementById('progressBar');
+
+// Slider live update
+slider.addEventListener('input', () => {
+  const val = slider.value;
+  sliderDisplay.textContent = val;
+  slider.style.setProperty('--val', val + '%');
+});
+
+// Init
+function loadQuestion() {
+  const q = QUESTIONS[currentIndex];
+  const total = QUESTIONS.length;
+
+  // Progress
+  progressLabel.textContent = `Question ${currentIndex + 1} of ${total}`;
+  progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+  // Content
+  document.getElementById('questionNum').textContent = `Question ${currentIndex + 1}`;
+  document.getElementById('questionText').textContent = q.question;
+
+  // Reset slider
+  slider.value = 50;
+  sliderDisplay.textContent = '50';
+  slider.style.setProperty('--val', '50%');
+
+  // Show question, hide feedback & summary
+  questionCard.style.display = 'block';
+  feedbackCard.classList.remove('visible');
+  feedbackCard.className = 'feedback-card';
+  summaryCard.classList.remove('visible');
+
+  // Show correct next button label
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = currentIndex < QUESTIONS.length - 1 ? 'Next question →' : 'See results →';
+}
+
+function submitGuess() {
+  const guess = parseInt(slider.value);
+  const q = QUESTIONS[currentIndex];
+  const diff = Math.abs(guess - q.answer);
+
+  // Score & category
+  let category, emoji, title, points;
+  if (diff <= 10) {
+    category = 'success'; emoji = '🎯'; title = 'Great guess!'; points = 3;
+  } else if (diff <= 25) {
+    category = 'warning'; emoji = '🤔'; title = 'Pretty close...'; points = 1;
+  } else {
+    category = 'error'; emoji = '😮'; title = 'Far from the mark!'; points = 0;
+  }
+
+  totalScore += points;
+  results.push(category);
+
+  // Populate feedback
+  feedbackCard.className = `feedback-card visible ${category}`;
+  document.getElementById('feedbackEmoji').textContent = emoji;
+  document.getElementById('feedbackTitle').textContent = title;
+  document.getElementById('trueStat').textContent = `Correct answer: ${q.answer} %`;
+  // Build reading tip HTML if the question has one
+  const tipHTML = q.readingTip
+    ? `<a class="reading-tip" href="${q.readingTip.url}" target="_blank" rel="noopener noreferrer">
+        <span class="reading-tip-icon">📚</span>
+        <span class="reading-tip-body">
+          <span class="reading-tip-label">${q.readingTip.label}</span>
+          <span class="reading-tip-title">${q.readingTip.title}</span>
+        </span>
+       </a>`
+    : '';
+
+  document.getElementById('feedbackExplanation').innerHTML =
+    `<strong>Your guess: ${guess} % &nbsp;·&nbsp; Difference: ${diff} p.p.</strong><br><br>${q.explanation}${tipHTML}`;
+  const link = document.getElementById('feedbackLink');
+  link.href = q.link;
+
+  // Hide question inputs, show feedback
+  document.getElementById('submitBtn').style.display = 'none';
+  document.getElementById('slider').parentElement.style.pointerEvents = 'none';
+
+  feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= QUESTIONS.length) {
+    showSummary();
+    return;
+  }
+  // Reset submit btn
+  document.getElementById('submitBtn').style.display = 'block';
+  document.getElementById('slider').parentElement.style.pointerEvents = '';
+  loadQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showSummary() {
+  questionCard.style.display = 'none';
+  feedbackCard.classList.remove('visible');
+  summaryCard.classList.add('visible');
+
+  progressLabel.textContent = `Done!`;
+  progressBar.style.width = '100%';
+
+  // Trophy
+  const pct = totalScore / (QUESTIONS.length * 3);
+  let trophy, title, subtitle;
+  if (pct >= 0.8) {
+    trophy = '🏆'; title = 'Sociologist – expert!';
+    subtitle = 'Excellent result! Your knowledge of Slovak society is above average.';
+  } else if (pct >= 0.5) {
+    trophy = '🥈'; title = 'Good result';
+    subtitle = 'Some statistics surprised you, but overall you guessed well. Take a look at the archive!';
+  } else {
+    trophy = '📚'; title = 'Lots to discover!';
+    subtitle = 'Slovak society is full of surprises. Check the data in the SASD archive and learn more.';
+  }
+
+  document.getElementById('summaryTrophy').textContent = trophy;
+  document.getElementById('summaryTitle').textContent = title;
+  document.getElementById('summarySubtitle').textContent = subtitle;
+  document.getElementById('summaryScore').textContent = totalScore;
+  document.getElementById('summaryScoreLabel').textContent = `points out of ${QUESTIONS.length * 3}`;
+
+  // Breakdown
+  const breakdown = document.getElementById('scoreBreakdown');
+  const s = results.filter(r => r === 'success').length;
+  const w = results.filter(r => r === 'warning').length;
+  const e = results.filter(r => r === 'error').length;
+  breakdown.innerHTML = `
+    <div class="score-pill s">🎯 Exact: ${s}</div>
+    <div class="score-pill w">🤔 Close: ${w}</div>
+    <div class="score-pill e">😮 Off: ${e}</div>
+  `;
+
+  summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function restartGame() {
+  currentIndex = 0;
+  totalScore = 0;
+  results = [];
+  document.getElementById('submitBtn').style.display = 'block';
+  document.getElementById('slider').parentElement.style.pointerEvents = '';
+  summaryCard.classList.remove('visible');
+  loadQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Start the game
+loadQuestion();
+</script>
+</body>
+</html>
